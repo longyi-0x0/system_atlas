@@ -1,0 +1,102 @@
+/** 同一份模型可以投影到多张视图。读图和写回都要能追溯到定义文件与原始 ID。 */
+@purpose("让人和 AI 用同一套文本描述、阅读和修改系统")
+@source("../../README.md")
+element atlas "System Atlas" {
+    @source("../spec/language.md")
+    @source("../spec/views.md")
+    element specification "v0.1 规范"
+
+    /** 记录模块职责、协作方式和维护规则。各张图从本模型选择对象。 */
+    @source("../architecture.md")
+    @source("./system_atlas.sysmodel")
+    @source("../../system_atlas.sysview")
+    element design "项目设计"
+
+    /** 每个用例给出输入和可核对的图形、诊断或文件差异。当前按规范手工推导。 */
+    @source("../examples.md")
+    @source("../authoring.md")
+    element cases "验收用例"
+
+    @source("../../CONTRIBUTING.md#design-sync")
+    @source("../../AGENTS.md")
+    @source("../../.github/PULL_REQUEST_TEMPLATE.md")
+    element review "变更审阅"
+
+    /** 以下是目标架构。各模块的落地情况见项目架构中的路径表。 */
+    @source("../architecture.md")
+    element implementation "代码实现" {
+        /** 由宿主提供文本和文件解析接口。核心不访问文件系统、DOM 或编辑器 API。 */
+        @purpose("让各入口对同一输入给出一致的解释和修改")
+        element core "共享核心" {
+            /** 收集声明，解析命名导入，按定义文件和原始 ID 绑定引用。 */
+            element resolver "解析与引用绑定"
+            /** 检查对象种类、公式依赖和回路闭合，推导回路极性。 */
+            element validator "校验与回路分析"
+            /** 按选择补出图形，保留对象来源和折叠前的真实端点。 */
+            element projector "视图投影"
+            /** 根据操作生成局部文本修改，复用原有别名和选择。 */
+            element editor "文本编辑"
+        }
+
+        /** 布局、绘制和命中测试由画板负责。自动布局的临时坐标留在内存里。 */
+        element canvas "共享画板"
+        /** 将核心结果转成诊断、补全、跳转和重命名等 LSP 消息。 */
+        element languageServer "语言服务器"
+        element cli "命令行工具"
+        element mcp "MCP 工具"
+        /** 复用编写指南，按可用工具选择验证入口。 */
+        @source("../authoring.md")
+        element codex "Codex 插件"
+        /** 协调编辑缓冲区、Webview、撤销和保存。 */
+        element vscode "VS Code 扩展"
+        element web "浏览器应用"
+        element desktop "桌面应用"
+    }
+
+    rel deriveCases specification -> cases "给出验收依据"
+    rel defineSemantics specification -> core "规定语言和投影语义"
+    rel checkCore cases -> core "核对核心结果"
+
+    rel useCli codex -> cli "通过命令行验证"
+    rel useMcp codex -> mcp "通过 MCP 验证"
+    rel cliCore cli -> core "请求诊断或修改"
+    rel mcpCore mcp -> core "请求查询或修改"
+    rel lspCore languageServer -> core "请求语言分析"
+    rel webCore web -> core "请求投影和修改"
+    rel desktopCore desktop -> core "请求投影和修改"
+    rel webCanvas web -> canvas "绘制投影"
+    rel desktopCanvas desktop -> canvas "绘制投影"
+
+    // 以 VS Code 为宿主，跟踪拖动一个自动补出的节点。
+    rel readModel modelFile -> vscode "提供模型文本"
+    rel readView viewFile -> vscode "提供当前视图文本"
+    rel submitSources vscode -> resolver "传入缓冲区和文件解析接口"
+    rel bindObjects resolver -> validator "提交声明与引用"
+    rel projectSelection validator -> projector "提供已校验的模型和视图"
+    rel returnGraph projector -> vscode "返回图形与选择来源"
+    rel vscodeCanvas vscode -> canvas "绘制投影"
+    rel reportDrag canvas -> vscode "报告对象和视图坐标"
+    /** 宿主传入原文、目标和坐标。[[editor]] 返回修改，不直接写文件。 */
+    rel requestEdit vscode -> editor "请求局部修改"
+    /** 首次拖动补齐缺少的导入和带位置的选择。再次拖动只改已有坐标。 */
+    rel applyEdit vscode -> viewFile "核对版本后应用修改"
+
+    // 设计与实现的同步规则
+    rel constrainDesign specification -> design "约束设计"
+    /** 设计可以先行。写代码前必须能指出对应的设计和验收依据。 */
+    rel designFirst design -> implementation "先设计，后实现"
+    rel inspectChange implementation -> review "逐项对照设计"
+    rel inspectResults cases -> review "核对预期结果"
+    /** 发现代码超前，先在同一变更补齐缺失的设计和用例，再复核实现。 */
+    rel completeDesign review -> design "补齐缺失的设计"
+    /** 已有规则明确时，修正偏离规则的实现，保留回归用例。 */
+    rel correctCode review -> implementation "修正实现偏差"
+}
+
+/** 工作区中的模型声明。单纯拖动节点时内容保持不变。 */
+@external
+element modelFile "模型文件 .sysmodel"
+
+/** 工作区中当前画布的选择与布局。 */
+@external
+element viewFile "当前视图 .sysview"

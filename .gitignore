@@ -1,0 +1,19 @@
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+.DS_Store
+Thumbs.db
+
+# Dependencies and generated output
+node_modules/
+.pnpm-store/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+
+# VS Code extension testing and packaging
+.vscode-test/
+*.vsix

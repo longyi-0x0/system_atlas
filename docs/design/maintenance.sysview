@@ -1,0 +1,34 @@
+import {
+    atlas, specification, design, cases, implementation, review,
+    constrainDesign, deriveCases, designFirst, inspectChange,
+    inspectResults, completeDesign, correctCode
+} from "./system_atlas.sysmodel"
+
+@question("如何允许设计先行，并在发现代码超前时补齐设计？")
+@frame(0, 0, 1240, 600)
+view maintenance "设计、实现与审阅" {
+    scope atlas
+
+    @pos(150, 300)
+    show specification
+    @pos(530, 130)
+    show design
+    @pos(530, 470)
+    show cases
+    @pos(960, 130)
+    show implementation
+    @pos(960, 470)
+    show review
+
+    show constrainDesign
+    show deriveCases
+    show designFirst
+    show inspectChange
+    show inspectResults
+
+    /** 发现设计缺口时，在本次变更中补齐后再验收。 */
+    @color("#AD5218")
+    show completeDesign
+    @route(from.right, (1150, 470), (1150, 130), to.right)
+    show correctCode
+}

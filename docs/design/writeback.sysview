@@ -1,0 +1,28 @@
+import {
+    vscode, canvas, core, readModel, readView, submitSources,
+    bindObjects, projectSelection, returnGraph, vscodeCanvas,
+    reportDrag, requestEdit, applyEdit
+} from "./system_atlas.sysmodel"
+
+/** 以限水反馈图中的 risk 为例。箭头表示操作和数据传递，返回结果不引入包依赖。 */
+@question("首次拖动自动补出的节点时，谁生成修改，谁负责写回哪个文件？")
+view writeback "节点拖动与局部写回" {
+    scope vscode, canvas, core
+
+    @expanded
+    show core
+
+    show readModel
+    show readView
+    show submitSources
+    show bindObjects
+    show projectSelection
+    show returnGraph
+    show vscodeCanvas
+
+    show reportDrag
+    show requestEdit
+    /** 只补 risk 的导入和带 @pos 的 show risk。再次拖动只更新 @pos。 */
+    @color("#126B70")
+    show applyEdit
+}

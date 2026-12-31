@@ -1,0 +1,59 @@
+import {
+    atlas, specification, cases, core, canvas,
+    codex, cli, mcp, languageServer, vscode, web, desktop,
+    deriveCases, defineSemantics, checkCore,
+    useCli, useMcp, cliCore, mcpCore, lspCore,
+    submitSources, webCore, desktopCore, vscodeCanvas, webCanvas, desktopCanvas
+} from "./docs/design/system_atlas.sysmodel"
+
+/** 上方是规范与验收依据，左侧是文本工具，右侧是图形宿主。各软件模块为目标设计。 */
+@question("各入口怎样复用同一套语言规则和画板？")
+@frame(0, 0, 1520, 800)
+view overview "System Atlas · 项目总览" {
+    scope atlas
+
+    @pos(510, 90)
+    show specification
+    @pos(1010, 90)
+    show cases
+    show deriveCases
+    show defineSemantics
+    show checkCore
+
+    @pos(760, 480)
+    @size(180, 90)
+    show core
+
+    @pos(135, 380)
+    show codex
+    @pos(420, 280)
+    show cli
+    @pos(420, 480)
+    show mcp
+    @pos(420, 680)
+    show languageServer
+    show useCli
+    show useMcp
+    show cliCore
+    show mcpCore
+    show lspCore
+
+    @pos(1100, 280)
+    show vscode
+    @pos(1100, 480)
+    show web
+    @pos(1100, 680)
+    show desktop
+    @pos(1385, 480)
+    @size(180, 90)
+    show canvas
+
+    /** 展开核心可见负责接收源文本的模块。完整往返过程见写回图。 */
+    @label("提交源文本")
+    show submitSources
+    show webCore
+    show desktopCore
+    show vscodeCanvas
+    show webCanvas
+    show desktopCanvas
+}

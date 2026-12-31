@@ -1,0 +1,6 @@
+* text=auto eol=lf
+
+*.sysmodel text diff
+*.sysview text diff
+*.bat text eol=crlf
+*.cmd text eol=crlf
