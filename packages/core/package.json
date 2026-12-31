@@ -1,0 +1,10 @@
+{
+  "name": "@system-atlas/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./dist/index.js",
+  "dependencies": {
+    "micromark": "^4.0.2"
+  }
+}

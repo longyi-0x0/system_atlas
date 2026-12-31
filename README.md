@@ -4,9 +4,24 @@
 
 System Atlas 用一份模型描述系统，用多张画布回答不同的问题。AI 负责起草和修改源文件，人可以在画板上沿着关系阅读、切换观察尺度，也可以直接审阅文本。
 
-**当前阶段 · 语言规范 v0.1**　仓库已有规范、编写指南和纸面验收用例。解析器、画板和插件尚未实现。现在可以直接用文本编辑器编写示例，按文档核对预期结果，无需安装依赖。
+**当前阶段 · 语言规范 v0.1**　共享核心和命令行工具已支持模型解析、导入和静态校验。视图、画板和插件处于设计阶段，可按规范手工核对视图示例。
 
 `.sysmodel` 定义要素、关系与动态机制。`.sysview` **一文件一视图**，保存研究问题、选择和布局。两种文件都用[命名导入](docs/spec/language.md#imports)复用已有对象，允许通过 `as` 解决重名。
+
+<a id="validate"></a>
+
+## 校验模型文件
+
+在仓库根目录使用 Node.js 24 和 pnpm 10 安装依赖，构建后校验供水示例或项目自己的设计模型。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+pnpm cli validate examples/water.sysmodel
+pnpm --silent cli validate docs/design/system_atlas.sysmodel --json
+```
+
+校验会读取入口和它导入的模型。默认使用中文诊断，`--json` 适合脚本读取。退出码 `0` 表示通过（可带警告），`1` 表示模型或导入错误，`2` 表示参数或入口读取错误。运行 `pnpm cli validate --help` 可查看用法。
 
 ## 用 System Atlas 设计自身
 
@@ -87,7 +102,7 @@ view detail "收益与意愿" {
 
 System Atlas 采用单仓库多包架构。计划让命令行工具、VS Code 扩展、Codex 插件和独立应用共用同一套模型与视图规则，各自打包发布。目录会随实现逐步建立，职责和依赖方向见[项目架构](docs/architecture.md)。
 
-第一个开发目标是把[供水、库存与跨模型示例](docs/examples.md)变成可重复执行的一致性测试。现在就可以参与，挑一条规则，给出能区分两种理解的最小例子，写清应看到的图形、诊断或文件差异。
+[供水、库存与跨模型示例](docs/examples.md#model-checks)的模型校验已纳入自动测试。可以挑一条规则，给出能区分两种理解的最小例子，写清应看到的图形、诊断或文件差异。
 
 - 提交问题、提案或代码前，先看[贡献指南](CONTRIBUTING.md)。编写 Git 提交信息时，遵循[中文提交信息规范](CONTRIBUTING.md#commit-message)。
 - 用 AI 修改本仓库时，遵循[仓库协作规则](AGENTS.md)。只想编写自己的模型时，使用[建模指南](docs/authoring.md)。

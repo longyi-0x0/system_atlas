@@ -56,7 +56,16 @@ git status --short
 
 ## 如何核对改动
 
-当前没有解析器或自动化测试命令。挑选与改动相关的用例，按规范手工推导，注明输入、推导过程和结果。以下每项均从原始文件或示例开始。
+在 Node.js 24 和 pnpm 10 环境下，从仓库根目录安装锁定依赖并验证模型实现。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm test
+pnpm cli validate docs/design/system_atlas.sysmodel
+```
+
+`pnpm test` 会构建核心和 CLI，再运行模型一致性测试及 CLI 集成测试。涉及视图投影或写回的改动仍按规范手工推导，注明输入、推导过程和结果。以下每项均从原始文件或示例开始。
 
 | 检查目标 | 操作 | 应得到的结果 |
 | --- | --- | --- |

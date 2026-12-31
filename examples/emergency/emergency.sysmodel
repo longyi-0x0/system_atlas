@@ -1,0 +1,4 @@
+import { reservoir as north } from "./north.sysmodel"
+import { reservoir as south } from "./south.sysmodel"
+
+rel backup north -> south "应急供水"

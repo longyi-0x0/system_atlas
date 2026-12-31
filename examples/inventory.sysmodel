@@ -1,0 +1,40 @@
+@external
+element supplier "供应商"
+
+@purpose("在需求变化时维持目标库存")
+element warehouse "仓库" {
+    @unit("件")
+    @initial(100)
+    stock onHand "在库商品"
+
+    @unit("件")
+    param target "目标库存" = 100
+
+    @unit("小时")
+    param responseTime "响应时间" = 2
+
+    @unit("件/小时")
+    input demand "需求速率" = 10
+
+    @unit("件")
+    var shortage "库存缺口" = max(0, target - onHand)
+
+    @unit("件/小时")
+    @via(restock)
+    flow replenishment outside -> onHand "补货" = shortage / responseTime
+
+    @unit("件/小时")
+    flow shipment onHand -> outside "出库" = demand
+
+    @assumption("当前库存低于目标库存")
+    cause gap onHand -> shortage -
+    cause orderMore shortage -> replenishment +
+
+    loop inventoryBalance "库存补货" {
+        gap
+        orderMore
+        replenishment.gain
+    }
+}
+
+rel restock supplier -> warehouse "向仓库补货"

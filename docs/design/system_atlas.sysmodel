@@ -12,7 +12,7 @@ element atlas "System Atlas" {
     @source("../../system_atlas.sysview")
     element design "项目设计"
 
-    /** 每个用例给出输入和可核对的图形、诊断或文件差异。当前按规范手工推导。 */
+    /** 每个用例给出输入和可核对的图形、诊断或文件差异。模型校验以一致性测试核对。 */
     @source("../examples.md")
     @source("../authoring.md")
     element cases "验收用例"
@@ -42,6 +42,8 @@ element atlas "System Atlas" {
         element canvas "共享画板"
         /** 将核心结果转成诊断、补全、跳转和重命名等 LSP 消息。 */
         element languageServer "语言服务器"
+        /** 读取入口和导入文件，提供统一的文件身份，输出模型诊断和退出码。 */
+        @source("../architecture.md#validate")
         element cli "命令行工具"
         element mcp "MCP 工具"
         /** 复用编写指南，按可用工具选择验证入口。 */
@@ -59,7 +61,8 @@ element atlas "System Atlas" {
 
     rel useCli codex -> cli "通过命令行验证"
     rel useMcp codex -> mcp "通过 MCP 验证"
-    rel cliCore cli -> core "请求诊断或修改"
+    /** 首个入口 validate 提供模型文本和导入加载接口。模型规则由核心检查。 */
+    rel cliCore cli -> core "校验模型"
     rel mcpCore mcp -> core "请求查询或修改"
     rel lspCore languageServer -> core "请求语言分析"
     rel webCore web -> core "请求投影和修改"
