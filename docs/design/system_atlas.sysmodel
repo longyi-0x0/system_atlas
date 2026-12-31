@@ -39,7 +39,8 @@ element atlas "System Atlas" {
             element editor "文本编辑"
         }
 
-        /** 布局、绘制和命中测试由画板负责。自动布局的临时坐标留在内存里。 */
+        /** 画板读取核心投影，布局并绘制可见图形。自动布局的坐标留在内存里。命中测试和操作是后续职责。 */
+        @source("../architecture.md#canvas-preview")
         element canvas "共享画板"
         /** 将核心结果转成诊断、补全、跳转和重命名等 LSP 消息。 */
         element languageServer "语言服务器"
@@ -52,6 +53,8 @@ element atlas "System Atlas" {
         element codex "Codex 插件"
         /** 协调编辑缓冲区、Webview、撤销和保存。 */
         element vscode "VS Code 扩展"
+        /** 只读预览加载示例和用户选中的本地文件，显示诊断并管理视口。 */
+        @source("../architecture.md#canvas-preview")
         element web "浏览器应用"
         element desktop "桌面应用"
     }

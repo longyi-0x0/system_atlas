@@ -1,0 +1,16 @@
+{
+  "name": "@system-atlas/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "vite build --outDir dist/site && vite preview --outDir dist/site --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@system-atlas/canvas": "workspace:*",
+    "@system-atlas/core": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "7.3.8"
+  }
+}

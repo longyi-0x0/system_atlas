@@ -1,0 +1,20 @@
+import { reservoir, pump, plant, supply, control } from "../water.sysmodel"
+
+@question("调度中心通过哪个设施改变取水？")
+view station "泵站调度" {
+    scope reservoir
+
+    @expanded
+    show reservoir
+
+    @pos(280, 140)
+    show pump
+
+    @pos(680, 260)
+    show plant
+
+    @route(from.right, (480, 140), (480, 260), to.left)
+    show supply
+
+    show control
+}

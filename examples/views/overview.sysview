@@ -1,0 +1,17 @@
+import { waterSupply, reservoir, plant, supply } from "../water.sysmodel"
+
+@question("供水设施之间如何连接？")
+@frame(0, 0, 960, 480)
+view overview "供水全景" {
+    scope waterSupply
+
+    @pos(200, 240)
+    @size(200, 100)
+    show reservoir
+
+    @pos(740, 240)
+    show plant
+
+    @label("供水")
+    show supply
+}

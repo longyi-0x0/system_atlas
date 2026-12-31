@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17342d">
+    <title>System Atlas · 视图预览</title>
+  </head>
+  <body>
+    <header class="app-header">
+      <a class="wordmark" href="./">System Atlas</a>
+      <span class="app-mode">视图预览</span>
+      <button type="button" id="open-directory" class="open-directory">打开目录</button>
+      <input id="directory" type="file" webkitdirectory multiple hidden>
+    </header>
+    <div class="workspace">
+      <nav class="sidebar" aria-label="视图">
+        <h2>示例</h2>
+        <div id="examples" class="view-list"></div>
+        <section id="local-views" hidden>
+          <h2 id="directory-name"></h2>
+          <div id="files" class="view-list"></div>
+        </section>
+        <p id="directory-error" class="directory-error" role="status" hidden></p>
+      </nav>
+      <main class="view">
+        <header class="view-header">
+          <h1 id="view-title"></h1>
+          <p id="view-question" hidden></p>
+        </header>
+        <ul id="diagnostics" class="diagnostics" aria-live="polite" hidden></ul>
+        <div class="drawing" id="drawing">
+          <canvas id="view-canvas" tabindex="0"></canvas>
+          <p id="view-empty" class="view-empty" role="status" hidden></p>
+          <div class="view-controls" id="view-controls" hidden>
+            <button id="zoom-out" type="button" aria-label="缩小">−</button>
+            <output id="zoom-level" aria-label="缩放比例"></output>
+            <button id="zoom-in" type="button" aria-label="放大">+</button>
+            <button id="fit-view" type="button">复位</button>
+          </div>
+        </div>
+        <footer class="view-footer">
+          <span id="view-file"></span>
+          <span id="view-summary" role="status"></span>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

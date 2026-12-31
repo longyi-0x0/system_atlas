@@ -1,0 +1,15 @@
+import { reservoir, dispatch, regulation, raw, pumping } from "../water.sysmodel"
+
+@question("限水如何减缓原水储量下降？")
+view drought "枯水期调度" {
+    scope reservoir, dispatch
+
+    show regulation
+
+    /** 原水不足时，先观察这一项。 */
+    @pos(180, 120)
+    show raw as variable
+
+    @color("#126B70")
+    show pumping as variable
+}
