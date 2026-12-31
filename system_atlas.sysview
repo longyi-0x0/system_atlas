@@ -6,7 +6,7 @@ import {
     submitSources, webCore, desktopCore, vscodeCanvas, webCanvas, desktopCanvas
 } from "./docs/design/system_atlas.sysmodel"
 
-/** 上方是规范与验收依据，左侧是文本工具，右侧是图形宿主。各软件模块为目标设计。 */
+/** 上方是规范与验收依据，左侧是文本工具，右侧是图形宿主。模块实现进度见架构说明。 */
 @question("各入口怎样复用同一套语言规则和画板？")
 @frame(0, 0, 1520, 800)
 view overview "System Atlas · 项目总览" {
