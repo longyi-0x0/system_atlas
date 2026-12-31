@@ -1,4 +1,5 @@
 import type { Annotation, AnnotationValue, Declaration, NumberLiteral, Span } from "./types.js";
+import type { RouteAnnotation, ViewProjectionOptions, ViewRole } from "./view-types.js";
 
 type Kind = Declaration["kind"];
 type Report = (code: string, span: Span, message: string, severity?: "warning") => void;
@@ -26,8 +27,32 @@ const rules = new Map<string, Rule>([
   ["delay", { form: "text", targets: ["cause"] }],
 ]);
 
-const viewOnly = new Set(["question", "frame", "expanded", "pos", "size", "icon", "color", "label", "route"]);
 const text = (value: AnnotationValue) => value.kind === "string" && value.value.trim() !== "";
+
+type ViewTarget = "view" | ViewRole;
+type ViewForm = "text" | "marker" | "color" | "position" | "size" | "frame" | "route";
+const nodes = ["node", "variable", "stock"] as const;
+const lines = ["edge", "pipe"] as const;
+const viewRules = new Map<string, { form: ViewForm; targets: readonly ViewTarget[] }>([
+  ["question", { form: "text", targets: ["view"] }],
+  ["frame", { form: "frame", targets: ["view"] }],
+  ["expanded", { form: "marker", targets: ["node"] }],
+  ["pos", { form: "position", targets: nodes }],
+  ["size", { form: "size", targets: nodes }],
+  ["icon", { form: "text", targets: nodes }],
+  ["color", { form: "color", targets: [...nodes, ...lines, "loop"] }],
+  ["label", { form: "text", targets: lines }],
+  ["route", { form: "route", targets: lines }],
+]);
+const viewArgumentForms: Record<ViewForm, string> = {
+  text: "一个非空字符串",
+  marker: "无参数",
+  color: "一个 #RRGGBB 颜色字符串",
+  position: "两个坐标",
+  size: "两个正数宽高",
+  frame: "两个坐标和两个正数宽高",
+  route: "起终点所在边和可选折点",
+};
 
 const argumentForms: Record<Form, string> = {
   text: "一个非空字符串",
@@ -88,7 +113,7 @@ export function checkAnnotations(declaration: Declaration, report: Report): void
   for (const annotation of declaration.annotations) {
     const { name, span } = annotation;
     const rule = rules.get(name);
-    if (viewOnly.has(name)) {
+    if (viewRules.has(name)) {
       report("E_ANNOTATION_TARGET", span, "@" + name + " 只适用于视图");
       continue;
     }
@@ -127,5 +152,59 @@ export function checkAnnotations(declaration: Declaration, report: Report): void
       (compareDecimals(firstValue.value, bounds.min.value) < 0 ||
        compareDecimals(firstValue.value, bounds.max.value) > 0)) {
     report("W_RANGE", firstValue.span, declaration.id + " 的给定值 " + firstValue.value + " 超出 @range", "warning");
+  }
+}
+
+function validViewArgs(annotation: Annotation | RouteAnnotation, form: ViewForm): boolean {
+  if ("from" in annotation) return form === "route";
+  if (form === "text" || form === "marker") return validArgs(annotation, form);
+  const { args } = annotation;
+  if (args.some((arg) => arg.name)) return false;
+  if (form === "color") {
+    const value = args[0]?.value;
+    return args.length === 1 && value?.kind === "string" &&
+      value.value.length === 7 && /^#[0-9a-f]{6}$/i.test(value.value);
+  }
+  if (form === "route") return false;
+  const count = form === "frame" ? 4 : 2;
+  const coordinates = form === "size" ? 0 : 2;
+  return args.length === count && args.every(({ value }, index) =>
+    value.kind === "number" && (index < coordinates || compareDecimals(value.value, "0") > 0));
+}
+
+export function checkViewAnnotations(
+  annotations: readonly (Annotation | RouteAnnotation)[],
+  target: ViewTarget | undefined,
+  report: Report,
+  options: ViewProjectionOptions,
+) {
+  const seen = new Set<string>();
+  for (const annotation of annotations) {
+    const { name, span } = annotation;
+    const rule = viewRules.get(name);
+    if (!rule) {
+      if (rules.has(name)) report("E_ANNOTATION_TARGET", span, "@" + name + " 只适用于模型声明");
+      else if (!name.includes(".")) report("W_UNKNOWN_ANNOTATION", span, "未知注解 @" + name, "warning");
+      continue;
+    }
+    if (target && !rule.targets.includes(target)) {
+      report("E_ANNOTATION_TARGET", span, "@" + name + " 仅适用于 " + rule.targets.join("、"));
+      continue;
+    }
+    if (seen.has(name)) {
+      report("E_ANNOTATION_REPEAT", span, "同一前缀只能使用一次 @" + name);
+      continue;
+    }
+    seen.add(name);
+    if (!validViewArgs(annotation, rule.form)) {
+      report("E_ANNOTATION_ARGS", span, "@" + name + " 期望" + viewArgumentForms[rule.form]);
+      continue;
+    }
+    if (name === "icon" && "args" in annotation) {
+      const value = annotation.args[0].value;
+      if (value.kind === "string" && options.isKnownIcon?.(value.value) === false) {
+        report("W_UNKNOWN_ICON", value.span, "未知图标 " + value.value, "warning");
+      }
+    }
   }
 }

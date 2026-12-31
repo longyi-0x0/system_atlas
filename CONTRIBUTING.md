@@ -2,7 +2,7 @@
 
 [首页](README.md) · [架构](docs/architecture.md) · [验收示例](docs/examples.md) · [提交信息规范](#commit-message) · [AI 协作规则](AGENTS.md)
 
-当前仓库处于规范阶段。用文本编辑器就能参与，无需安装 Node.js。欢迎指出一句容易误解的规则、给出反例，或把一个真实的建模问题整理成可复核的示例。小改动可以直接提交 Pull Request（PR）。
+用文本编辑器即可审阅规范和示例。欢迎指出一句容易误解的规则、给出反例，或把一个真实的建模问题整理成可复核的示例。小改动可以直接提交 Pull Request（PR）。
 
 ## 先确定改动范围
 
@@ -56,7 +56,7 @@ git status --short
 
 ## 如何核对改动
 
-在 Node.js 24 和 pnpm 10 环境下，从仓库根目录安装锁定依赖并验证模型实现。
+在 Node.js 24 和 pnpm 10 环境下，从仓库根目录安装锁定依赖并验证核心与 CLI。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -65,7 +65,7 @@ pnpm test
 pnpm cli validate docs/design/system_atlas.sysmodel
 ```
 
-`pnpm test` 会构建核心和 CLI，再运行模型一致性测试及 CLI 集成测试。涉及视图投影或写回的改动仍按规范手工推导，注明输入、推导过程和结果。以下每项均从原始文件或示例开始。
+`pnpm test` 会构建核心和 CLI，再运行模型校验、视图投影与 CLI 集成测试。涉及视图投影或写回的改动仍按规范手工推导，注明输入、推导过程和结果。以下每项均从原始文件或示例开始。
 
 | 检查目标 | 操作 | 应得到的结果 |
 | --- | --- | --- |

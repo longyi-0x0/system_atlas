@@ -7,10 +7,13 @@ import type {
   ImportDeclaration, ModelAst, Name, NumberLiteral, ParseResult, Polarity,
   QuantityDeclaration, Reference, SourceFile, Span,
 } from "./types.js";
+import type { RouteAnnotation, RouteSide, ViewAst, ViewParseResult, ViewRole, ViewSelection } from "./view-types.js";
 
 const quantityKinds = ["var", "param", "input", "stock"] as const;
 const declarationKinds = ["element", "rel", ...quantityKinds, "flow", "cause", "loop"] as const;
 type DeclarationKind = typeof declarationKinds[number];
+const viewRoles = ["node", "variable", "stock", "pipe", "edge", "loop"] as const;
+const routeSides = ["top", "right", "bottom", "left"] as const;
 
 class Parser {
   private readonly tokens: Generator<Token, void>;
@@ -21,12 +24,51 @@ class Parser {
     this.tokens = tokenize(source.text);
   }
 
-  parse(): ModelAst {
-    const imports: ImportDeclaration[] = [];
-    while (this.at("import")) imports.push(this.importDeclaration());
+  model(): ModelAst {
+    const imports = this.imports();
     const declarations: Declaration[] = [];
     while (this.peek().kind !== "eof") declarations.push(this.declaration(false));
     return { source: this.source, imports, declarations };
+  }
+
+  view(): ViewAst {
+    const imports = this.imports();
+    const { start } = this.peek();
+    const prefix = this.prefix();
+    this.expect("view");
+    const name = this.name();
+    const label = this.label();
+    this.expect("{");
+    let scope: Name[] | undefined;
+    if (this.accept("scope")) {
+      scope = [this.name()];
+      while (this.accept(",")) scope.push(this.name());
+    }
+    const selections: ViewSelection[] = [];
+    while (!this.at("}")) selections.push(this.selection());
+    const { end } = this.expect("}");
+    if (this.peek().kind !== "eof") this.fail("文件结束");
+    return {
+      source: this.source,
+      imports,
+      view: { ...prefix, id: name.id, nameSpan: name.span, label, scope, selections, span: { start, end } },
+    };
+  }
+
+  private selection(): ViewSelection {
+    const { start } = this.peek();
+    const doc = this.doc();
+    const annotations: (Annotation | RouteAnnotation)[] = [];
+    while (this.at("@")) annotations.push(this.annotation(true));
+    this.expect("show");
+    const target = this.ref();
+    let role: ViewRole | undefined;
+    if (this.accept("as")) {
+      role = viewRoles.find((value) => this.at(value));
+      if (!role) this.fail("图形形式 " + viewRoles.join("、"));
+      this.take();
+    }
+    return { target, role, doc, annotations, span: { start, end: this.lastEnd } };
   }
 
   private peek(ahead = 0): Token {
@@ -88,6 +130,12 @@ class Parser {
     return { id: name.id, part: part.value as Reference["part"], span: { start: name.span.start, end: part.end } };
   }
 
+  private imports(): ImportDeclaration[] {
+    const imports: ImportDeclaration[] = [];
+    while (this.at("import")) imports.push(this.importDeclaration());
+    return imports;
+  }
+
   private importDeclaration(): ImportDeclaration {
     this.expect("import");
     this.expect("{");
@@ -103,22 +151,27 @@ class Parser {
     return { path: path.value, pathSpan: { start: path.start, end: path.end }, bindings };
   }
 
+  private doc(): Documentation | undefined {
+    if (this.peek().kind !== "doc") return;
+    const token = this.take();
+    return readDocumentation(token.value, { start: token.start, end: token.end });
+  }
+
   private prefix(): { doc?: Documentation; annotations: Annotation[] } {
-    let doc: Documentation | undefined;
-    if (this.peek().kind === "doc") {
-      const token = this.take();
-      doc = readDocumentation(token.value, { start: token.start, end: token.end });
-    }
+    const doc = this.doc();
     const annotations: Annotation[] = [];
     while (this.at("@")) annotations.push(this.annotation());
     return { doc, annotations };
   }
 
-  private annotation(): Annotation {
+  private annotation(): Annotation;
+  private annotation(allowRoute: true): Annotation | RouteAnnotation;
+  private annotation(allowRoute = false): Annotation | RouteAnnotation {
     const { start } = this.expect("@");
     let name = this.name().id;
     while (this.accept(".")) name += "." + this.name().id;
     if (name === "route") {
+      if (allowRoute) return this.route(start);
       throw new SyntaxIssue("E_ANNOTATION_TARGET", { start, end: this.lastEnd }, "@route 只适用于视图中的线");
     }
     const args: Argument[] = [];
@@ -139,6 +192,34 @@ class Parser {
       this.expect(")");
     }
     return { name, args, span: { start, end: this.lastEnd } };
+  }
+
+  private route(start: number): RouteAnnotation {
+    this.expect("(");
+    this.expect("from");
+    const from = this.side();
+    this.expect(",");
+    const points: [NumberLiteral, NumberLiteral][] = [];
+    while (this.accept("(")) {
+      const x = this.number(true);
+      this.expect(",");
+      const y = this.number(true);
+      this.expect(")");
+      this.expect(",");
+      points.push([x, y]);
+    }
+    this.expect("to");
+    const to = this.side();
+    const { end } = this.expect(")");
+    return { name: "route", from, points, to, span: { start, end } };
+  }
+
+  private side(): RouteSide {
+    this.expect(".");
+    const side = routeSides.find((value) => this.at(value));
+    if (!side) this.fail("端口所在边 " + routeSides.join("、"));
+    this.take();
+    return side;
   }
 
   private annotationValue(): AnnotationValue {
@@ -292,11 +373,19 @@ class Parser {
   }
 }
 
-export function parseModel(source: SourceFile): ParseResult {
+function parse<Ast>(source: SourceFile, read: (parser: Parser) => Ast) {
   try {
-    return { ast: new Parser(source).parse(), diagnostics: [] };
+    return { ast: read(new Parser(source)), diagnostics: [] };
   } catch (error) {
     if (!(error instanceof SyntaxIssue)) throw error;
     return { ast: null, diagnostics: [new SourceLocations(source).diagnostic(error.code, error.span, error.message)] };
   }
+}
+
+export function parseModel(source: SourceFile): ParseResult {
+  return parse(source, (parser) => parser.model());
+}
+
+export function parseView(source: SourceFile): ViewParseResult {
+  return parse(source, (parser) => parser.view());
 }

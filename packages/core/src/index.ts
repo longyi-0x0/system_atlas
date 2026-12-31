@@ -1,3 +1,4 @@
-export { analyzeModel } from "./analyzer.js";
-export { parseModel } from "./parser.js";
+export { analyzeModel, projectView } from "./analyzer.js";
+export { parseModel, parseView } from "./parser.js";
 export type * from "./types.js";
+export type * from "./view-types.js";
