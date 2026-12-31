@@ -1,0 +1,12 @@
+{
+  "name": "@system-atlas/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "system-atlas": "./dist/main.js"
+  },
+  "dependencies": {
+    "@system-atlas/core": "workspace:*"
+  }
+}

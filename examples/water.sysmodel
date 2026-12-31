@@ -1,0 +1,60 @@
+/**
+ * 水库把来水暂时储存起来，[[pump]] 将原水输送到 [[plant]]。
+ * 调度中心通过 [[regulation]] 调节取水。
+ */
+@purpose("保障枯水期持续供水")
+element waterSupply "城市供水" {
+    @purpose("保障枯水期供水")
+    @purpose("为汛期调洪预留库容")
+    @type("基础设施")
+    element reservoir "水库" {
+        element pump "取水泵站"
+
+        @unit("万立方米")
+        @initial(650)
+        @range(min = 0, max = 1000)
+        stock raw "原水储量"
+    }
+
+    element plant "净水厂" {
+        @unit("万立方米")
+        @initial(18)
+        stock clean "清水储量"
+    }
+
+    @purpose("根据缺水风险调节取水")
+    element dispatch "调度中心" {
+        var risk "缺水风险"
+        var restriction "限水强度"
+    }
+
+    rel supply pump -> plant "输送原水"
+    rel control dispatch -> pump "下达限水指令"
+
+    @unit("万立方米/日")
+    flow intake outside -> raw "河流入库"
+
+    /** 这里忽略输送和净化过程中的损耗。 */
+    @unit("万立方米/日")
+    @via(supply)
+    flow pumping raw -> clean "取水净化"
+
+    @unit("万立方米/日")
+    flow consumption clean -> outside "居民用水"
+
+    cause warning raw -> risk -
+
+    @delay("等待调度审批")
+    cause decision risk -> restriction +
+
+    cause limit restriction -> pumping -
+
+    /** 取水放缓后，原水消耗的速度也会下降。 */
+    @assumption("泵站按调度指令执行限水")
+    loop regulation "限水调节" {
+        warning
+        decision
+        limit
+        pumping.loss
+    }
+}

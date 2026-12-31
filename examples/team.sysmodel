@@ -1,0 +1,18 @@
+/** 成员通过分享经验，减少其他人重复试错的时间。 */
+@purpose("让经验能在团队内复用")
+element team "团队" {
+    var sharing "分享意愿"
+    var reuse "经验复用次数"
+    var benefit "可感知的收益"
+
+    cause publish sharing -> reuse +
+    cause saveTime reuse -> benefit +
+    cause encourage benefit -> sharing +
+
+    @assumption("成员能看到自己的分享带来了什么帮助")
+    loop learning "分享带来更多分享" {
+        publish
+        saveTime
+        encourage
+    }
+}

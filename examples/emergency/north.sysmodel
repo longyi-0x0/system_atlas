@@ -1,0 +1,3 @@
+@purpose("保障北区日常供水")
+@purpose("在旱期为南区补水")
+element reservoir "北库"
