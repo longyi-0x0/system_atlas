@@ -1,0 +1,8 @@
+import { intake, pumping, consumption } from "../water.sysmodel"
+
+@question("取水会怎样改变两处储量？")
+view stocks "原水与清水" {
+    show intake
+    show pumping as pipe
+    show consumption
+}

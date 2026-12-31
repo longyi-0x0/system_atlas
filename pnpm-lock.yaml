@@ -24,6 +24,25 @@ importers:
         specifier: workspace:*
         version: link:../../packages/core
 
+  apps/web:
+    dependencies:
+      '@system-atlas/canvas':
+        specifier: workspace:*
+        version: link:../../packages/canvas
+      '@system-atlas/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+    devDependencies:
+      vite:
+        specifier: 7.3.8
+        version: 7.3.8(@types/node@24.19.5)(tsx@4.23.18)
+
+  packages/canvas:
+    dependencies:
+      '@system-atlas/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/core:
     dependencies:
       micromark:
